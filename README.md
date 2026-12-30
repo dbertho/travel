@@ -1,17 +1,60 @@
 # travel-planner
 
-An agent built with the [Mistral Agents SDK](https://docs.mistral.ai/studio/agents/overview). The agent is in `main.py`.
+A conversational travel agent built with the [Mistral Agents SDK](https://docs.mistral.ai/studio/agents/overview). It orchestrates six specialist subagents to create memorable, reality-checked travel plans.
 
-Set `MISTRAL_API_KEY` in `.env`, with a key from Studio's [API keys](https://console.mistral.ai/api-keys)
-page, unless `agents init` already did. `.env` is git-ignored: never commit it. If you export
-`MISTRAL_API_KEY` in your shell instead, it takes precedence over `.env`. Then:
+## How it works
+
+The root agent (`travel-planner` in `main.py`) chats with you to pin down the trip, then orchestrates:
+
+| Subagent | Role |
+| --- | --- |
+| `transporter` | Expert travel planner for transport and logistics: flights, trains, car rental, local transport |
+| `foodie` | Interesting and delicious places to eat and drink, matching tastes, dietary needs and budget |
+| `scout` | Best activities in the area: sights, museums, outdoor activities, events on the trip dates |
+| `photographer` | Best photography spots, with the best time of day to shoot and access tips |
+| `coinmaster` | Budget guardian: verifies the price of every option, totals the cost against the budget, and finds savings including loyalty program options |
+| `traveller` | A demanding customer who challenges the orchestrator's draft plan, up to 2 rounds |
+
+The four specialists run in parallel, each researching the live web through Mistral's built-in
+`web_search` connector (`agents.pattern.connector.WebSearch()`). The orchestrator merges their
+reports into a draft itinerary, then sends it to `coinmaster` (price and budget audit) and
+`traveller` (demanding-customer challenge) in parallel, revises (at most 2 rounds), and presents
+the final plan with sources and a verified budget.
+
+The agent runs with `NoSandbox`: the subagents only call the web search connector, so no code
+execution environment is needed.
+
+## Run it locally
+
+Set `MISTRAL_API_KEY` in your shell or in `.env` (git-ignored, never committed), with a key from
+Studio's [API keys](https://console.mistral.ai/api-keys) page. Then:
 
 ```bash
-uv run --env-file .env agents info     # show what the CLI loads
-uv run --env-file .env agents chat     # chat with the agent in this process
-uv run --env-file .env agents serve    # run it as a durable worker
-uv run --env-file .env agents deploy   # deploy it as a managed agent
+uv sync --frozen
+uv run agents chat        # chat with the agent in this process
+uv run agents chat -m "Plan a weekend in Lyon for two food lovers"   # one message, then exit
 ```
 
-`agents deploy` builds the commit you pushed: the project must be in a GitHub repository, and the
-GitHub Connector must be enabled on your Mistral account in Studio.
+## Deploy it (Mistral Cloud, managed)
+
+The project deploys with `mistral agents deploy`, which builds the commit you pushed. Prerequisites:
+
+- a GitHub repository holding this project, with the Mistral GitHub App installed on it and GitHub
+  connected in Mistral Studio;
+- pay-as-you-go activated on the organization (managed deployments are refused without it);
+- a workspace role with Workflows access (Developer or Workspace Contributor).
+
+```bash
+git push -u origin HEAD
+uv run agents deploy
+```
+
+The deploy prints a link to chat with the agent in Vibe Code Web
+(`https://chat.mistral.ai/managed-agents/travel-planner`), and the agent is also reachable with
+`uv run agents chat travel-planner` or `agents.Agent.load_from(agent_name="travel-planner")`.
+
+## Project layout
+
+- `main.py` — the orchestrator and the six subagents (instructions, connectors, subagent policy)
+- `mistral.json` — marks this folder as an agent project
+- `Dockerfile`, `.python-version`, `pyproject.toml`, `uv.lock` — the managed deploy build
