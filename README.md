@@ -30,9 +30,13 @@ Each agent uses the smallest model that fits its workload, to keep cost and late
 
 | Agent | Model | Why |
 | --- | --- | --- |
-| `travel-planner` (orchestrator) | `mistral-large-latest` (Large 4, $0.70/$2.10 per M tokens) | Orchestration, merging reports and judging challenges need the strongest model; simple chat turns never spawn subagents |
-| `transporter`, `foodie`, `scout`, `photographer`, `coinmaster` | `mistral-small-latest` (Small 4, $0.15/$0.60, speed 4/4) | Structured web research and reporting: about 4x cheaper input and 3.5x cheaper output than Large, with function calling and built-in tools |
+| `travel-planner` (orchestrator) | `mistral-5-flash` ($0.21/$0.60 per M tokens) | Frontier reasoning for agentic workloads at a third of Large 4's price; simple chat turns never spawn subagents |
+| `transporter`, `foodie`, `scout`, `photographer`, `coinmaster` | `mistral-5-flash` ($0.21/$0.60) | Built for agentic workloads: web research, function calling and built-in tools, with a 1M-token context for long reports |
 | `traveller` | `mistral-5-nano` ($0.105/$0.30) | The simplest task — reacting to a draft as a demanding customer, no tools — on the latency- and cost-optimized model |
+
+Both Mistral 5 models are Public Preview; if one misbehaves, the fallbacks are `mistral-large-latest`
+(orchestrator) and `mistral-small-latest` (specialists), changed in the model constants at the top of
+`main.py`.
 
 ## Run it locally
 

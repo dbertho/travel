@@ -1,7 +1,7 @@
 from mistralai import agents
 
-ORCHESTRATOR_MODEL = "mistral-large-latest"
-SPECIALIST_MODEL = "mistral-small-latest"
+ORCHESTRATOR_MODEL = "mistral-5-flash"
+SPECIALIST_MODEL = "mistral-5-flash"
 TRAVELLER_MODEL = "mistral-5-nano"
 
 NO_SUBAGENTS = agents.Builtins(subagents=False)
