@@ -24,6 +24,16 @@ the final plan with sources and a verified budget.
 The agent runs with `NoSandbox`: the subagents only call the web search connector, so no code
 execution environment is needed.
 
+## Models
+
+Each agent uses the smallest model that fits its workload, to keep cost and latency down:
+
+| Agent | Model | Why |
+| --- | --- | --- |
+| `travel-planner` (orchestrator) | `mistral-large-latest` (Large 4, $0.70/$2.10 per M tokens) | Orchestration, merging reports and judging challenges need the strongest model; simple chat turns never spawn subagents |
+| `transporter`, `foodie`, `scout`, `photographer`, `coinmaster` | `mistral-small-latest` (Small 4, $0.15/$0.60, speed 4/4) | Structured web research and reporting: about 4x cheaper input and 3.5x cheaper output than Large, with function calling and built-in tools |
+| `traveller` | `mistral-5-nano` ($0.105/$0.30) | The simplest task — reacting to a draft as a demanding customer, no tools — on the latency- and cost-optimized model |
+
 ## Run it locally
 
 Set `MISTRAL_API_KEY` in your shell or in `.env` (git-ignored, never committed), with a key from

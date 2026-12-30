@@ -1,6 +1,8 @@
 from mistralai import agents
 
-MODEL = "mistral-large-latest"
+ORCHESTRATOR_MODEL = "mistral-large-latest"
+SPECIALIST_MODEL = "mistral-small-latest"
+TRAVELLER_MODEL = "mistral-5-nano"
 
 NO_SUBAGENTS = agents.Builtins(subagents=False)
 
@@ -129,7 +131,7 @@ Scope: travel planning only. Politely decline requests unrelated to planning a t
 user's language. Keep the conversation warm and concrete, like a good travel advisor."""
 
 agent = agents.Agent(
-    model=MODEL,
+    model=ORCHESTRATOR_MODEL,
     name="travel-planner",
     instructions=ORCHESTRATOR_INSTRUCTIONS,
     environment=agents.NoSandbox(),
@@ -139,36 +141,42 @@ agent = agents.Agent(
             name="transporter",
             description="Expert travel planner for transport and logistics: flights, trains, car rental and local transport to and within the destination.",
             instructions=TRANSPORTER_INSTRUCTIONS,
+            model=SPECIALIST_MODEL,
             builtins=NO_SUBAGENTS,
         ),
         agents.Subagent(
             name="foodie",
             description="Finds interesting and delicious places to eat and drink: restaurants, cafés, bars, markets and local specialties that fit the traveler's tastes and budget.",
             instructions=FOODIE_INSTRUCTIONS,
+            model=SPECIALIST_MODEL,
             builtins=NO_SUBAGENTS,
         ),
         agents.Subagent(
             name="scout",
             description="Finds the best activities in the area: sights, museums, outdoor activities and events that fit the traveler's interests, pace and the trip dates.",
             instructions=SCOUT_INSTRUCTIONS,
+            model=SPECIALIST_MODEL,
             builtins=NO_SUBAGENTS,
         ),
         agents.Subagent(
             name="photographer",
             description="Finds the best photography spots: viewpoints and scenic places with the best time of day to shoot, access tips and constraints.",
             instructions=PHOTOGRAPHER_INSTRUCTIONS,
+            model=SPECIALIST_MODEL,
             builtins=NO_SUBAGENTS,
         ),
         agents.Subagent(
             name="coinmaster",
             description="Budget guardian: verifies the price of every option in the draft, totals the trip cost against the stated budget, and finds savings including loyalty program options. Give it the customer profile and the draft.",
             instructions=COINMASTER_INSTRUCTIONS,
+            model=SPECIALIST_MODEL,
             builtins=NO_SUBAGENTS,
         ),
         agents.Subagent(
             name="traveller",
             description="A demanding customer who challenges draft trip plans: picky about timing, budget, fit with their tastes and practical details. Give it the customer profile and the draft.",
             instructions=TRAVELLER_INSTRUCTIONS,
+            model=TRAVELLER_MODEL,
             builtins=NO_SUBAGENTS,
             connectors=[],
         ),
